@@ -15,6 +15,8 @@ public class Student {
 
     @Override
     public String toString() {
-        return "Imię: " + name + ", Wiek: " + age + ", Data urodzenia: " + dateOfBirth;
+        return "Imię: " + name +
+               ", Wiek: " + age +
+               ", Data urodzenia: " + dateOfBirth;
     }
 }

@@ -1,6 +1,5 @@
 import java.io.IOException;
 import java.util.Scanner;
-import java.util.regex.Pattern;
 
 class WrongStudentName extends Exception { }
 class WrongAge extends Exception { }
@@ -58,22 +57,25 @@ public class Main {
         return age;
     }
 
-    public static String ReadDate() throws WrongDateOfBirth {
+    public static String ReadDateOfBirth() throws WrongDateOfBirth {
         scan.nextLine();
         System.out.println("Podaj datę urodzenia DD-MM-YYYY");
         String date = scan.nextLine();
 
-        String regex = "\\d{2}-\\d{2}-\\d{4}";
-        if(!Pattern.matches(regex, date))
+        // dokładnie 2-2-4 cyfry
+        if(!date.matches("\\d{2}-\\d{2}-\\d{4}"))
             throw new WrongDateOfBirth();
 
         return date;
     }
 
-    public static void exercise1() throws IOException, WrongStudentName, WrongAge, WrongDateOfBirth {
+    public static void exercise1()
+            throws IOException, WrongStudentName, WrongAge, WrongDateOfBirth {
+
         var name = ReadName();
         var age = ReadAge();
-        var date = ReadDate();
+        var date = ReadDateOfBirth();
+
         service.addStudent(new Student(name, age, date));
     }
 
