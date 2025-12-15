@@ -1,106 +1,99 @@
+import java.io.IOException;
 import java.util.Scanner;
+import java.util.regex.Pattern;
+
+class WrongStudentName extends Exception { }
+class WrongAge extends Exception { }
+class WrongDateOfBirth extends Exception { }
 
 public class Main {
+    public static Scanner scan = new Scanner(System.in);
+    public static Service service = new Service();
+
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
-        Service service = new Service();
+        while(true) {
+            try {
+                int ex = menu();
+                switch(ex) {
+                    case 1: exercise1(); break;
+                    case 2: exercise2(); break;
+                    case 3: exercise3(); break;
+                    default: return;
+                }
+            } catch(IOException e) {
 
-        while (true) {
-            System.out.println("\nWybierz opcję:");
-            System.out.println("1. Dodaj nowego studenta");
-            System.out.println("2. Wypisz wszystkich studentów");
-            System.out.println("3. Wyszukaj studenta");
-             System.out.println("4. Usuń studenta");
-            System.out.println("5. Zakończ program");
-            System.out.print("Wybór: ");
-
-            String choice = scanner.nextLine();
-
-            switch (choice) {
-                case "1":
-                    System.out.print("Podaj imię studenta: ");
-                    String firstName = scanner.nextLine();
-
-                    System.out.print("Podaj nazwisko studenta: ");
-                    String lastName = scanner.nextLine();
-
-                    System.out.print("Podaj wiek studenta: ");
-                    int age = Integer.parseInt(scanner.nextLine());
-
-                    System.out.print("Podaj kierunek studiów: ");
-                    String major = scanner.nextLine();
-
-                    System.out.print("Podaj hobby studenta: ");
-                    String hobby = scanner.nextLine();
-
-                    System.out.print("Podaj orientację seksualną studenta: ");
-                    String sexualOrientation = scanner.nextLine();
-
-                    System.out.print("Podaj datę urodzenia (rrrr-mm-dd): ");
-                    String dateOfBirth = scanner.nextLine();
-
-                    Student newStudent = new Student(
-                            firstName,
-                            lastName,
-                            age,
-                            major,
-                            hobby,
-                            sexualOrientation,
-                            dateOfBirth
-                    );
-
-                    service.addStudent(newStudent);
-                    System.out.println("Student został dodany.");
-                    break;
-
-                case "2":
-                    service.printAllStudents();
-                    break;
-
-                case "3":
-                    // NOWA OPCJA — wyszukiwanie
-                    System.out.print("Podaj imię studenta: ");
-                    String searchFirstName = scanner.nextLine();
-
-                    System.out.print("Podaj nazwisko studenta: ");
-                    String searchLastName = scanner.nextLine();
-
-                    Student found = service.findStudentByName(searchFirstName, searchLastName);
-
-                    if (found != null) {
-                        System.out.println("Znaleziono studenta:");
-                        System.out.println(found);
-                    } else {
-                        System.out.println("Nie znaleziono studenta o podanym imieniu i nazwisku.");
-                    }
-                    break;
-
-                case "4":
- System.out.print("Podaj imię studenta do usunięcia: ");
-        String delFirst = scanner.nextLine();
-
-        System.out.print("Podaj nazwisko studenta do usunięcia: ");
-        String delLast = scanner.nextLine();
-
-        boolean deleted = service.deleteStudentByName(delFirst, delLast);
-
-        if (deleted) {
-            System.out.println("Student został usunięty.");
-        } else {
-            System.out.println("Nie znaleziono studenta o podanych danych.");
-        }
-        break;
-
-    case "5":
-        System.out.println("Zamykanie programu.");
-        scanner.close();
-        return;
-
-    default:
-        System.out.println("Nieprawidłowy wybór. Spróbuj ponownie.");
-        break;
-
+            } catch(WrongStudentName e) {
+                System.out.println("Błędne imię studenta!");
+            } catch(WrongAge e) {
+                System.out.println("Błędny wiek!");
+            } catch(WrongDateOfBirth e) {
+                System.out.println("Błędna data urodzenia!");
             }
+        }
+    }
+
+    public static int menu() {
+        System.out.println("Wciśnij:");
+        System.out.println("1 - aby dodać studenta");
+        System.out.println("2 - aby wypisać wszystkich studentów");
+        System.out.println("3 - aby wyszukać studenta po imieniu");
+        System.out.println("0 - aby wyjść z programu");
+        return scan.nextInt();
+    }
+
+    public static String ReadName() throws WrongStudentName {
+        scan.nextLine();
+        System.out.println("Podaj imię: ");
+        String name = scan.nextLine();
+        if(name.contains(" "))
+            throw new WrongStudentName();
+        return name;
+    }
+
+    public static int ReadAge() throws WrongAge {
+        System.out.println("Podaj wiek: ");
+        int age = scan.nextInt();
+        if(age < 0 || age > 100)
+            throw new WrongAge();
+        return age;
+    }
+
+    public static String ReadDate() throws WrongDateOfBirth {
+        scan.nextLine();
+        System.out.println("Podaj datę urodzenia DD-MM-YYYY");
+        String date = scan.nextLine();
+
+        String regex = "\\d{2}-\\d{2}-\\d{4}";
+        if(!Pattern.matches(regex, date))
+            throw new WrongDateOfBirth();
+
+        return date;
+    }
+
+    public static void exercise1() throws IOException, WrongStudentName, WrongAge, WrongDateOfBirth {
+        var name = ReadName();
+        var age = ReadAge();
+        var date = ReadDate();
+        service.addStudent(new Student(name, age, date));
+    }
+
+    public static void exercise2() throws IOException {
+        var students = service.getStudents();
+        for(Student current : students) {
+            System.out.println(current);
+        }
+    }
+
+    public static void exercise3() throws IOException {
+        scan.nextLine();
+        System.out.println("Podaj imię: ");
+        var name = scan.nextLine();
+        var wanted = service.findStudentByName(name);
+        if(wanted == null)
+            System.out.println("Nie znaleziono...");
+        else {
+            System.out.println("Znaleziono: ");
+            System.out.println(wanted);
         }
     }
 }
